@@ -14,6 +14,7 @@ import HomePageClient from "./HomePageClient";
 import { getLatestDigest } from "@/lib/news/queries";
 import { NewsTodayBlock } from "@/components/news/NewsBlocks";
 import { newsConfig } from "@/config/news-sources.config";
+import { HubSections } from "@/components/marketing/HubSections";
 
 export const revalidate = 300; // ISR: revalidate every 5 minutes
 
@@ -99,6 +100,7 @@ export default async function HomePage({ searchParams }) {
       {news.day && !showAll && page === 1 ? (
         <NewsTodayBlock day={news.day} stories={news.stories.slice(0, newsConfig.homepageCount)} />
       ) : null}
+      {!showAll && page === 1 ? <HubSections /> : null}
     </>
   );
 }
