@@ -83,6 +83,8 @@ export interface FeaturesConfig {
   analytics: boolean;
   /** Multi-language support via next-intl */
   i18n: boolean;
+  /** AI news digest: /news, the homepage block and the ai-news cron */
+  aiNews: boolean;
 }
 
 // ─── Marketing Configuration ────────────────────────────────────────────────

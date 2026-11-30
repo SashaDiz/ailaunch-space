@@ -263,6 +263,9 @@ export function Header() {
                 />
               </div>
 
+              <Link href="/news" className={navItem}>
+                News
+              </Link>
               <Link href="/stats" className={navItem}>
                 <BarChart3 className="h-3.5 w-3.5" strokeWidth={2} />
                 Stats
@@ -470,6 +473,13 @@ export function Header() {
                   className="block text-lg font-medium text-foreground hover:text-foreground transition-colors"
                 >
                   Categories
+                </Link>
+                <Link
+                  href="/news"
+                  onClick={closeMobileMenu}
+                  className="block text-lg font-medium text-foreground hover:text-foreground transition-colors"
+                >
+                  AI news
                 </Link>
                 <Link
                   href="/stats"

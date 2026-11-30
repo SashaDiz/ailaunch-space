@@ -11,6 +11,9 @@ import {
 } from "@/lib/catalog-url";
 import { getCatalogProjects } from "@/lib/projects-query";
 import HomePageClient from "./HomePageClient";
+import { getLatestDigest } from "@/lib/news/queries";
+import { NewsTodayBlock } from "@/components/news/NewsBlocks";
+import { newsConfig } from "@/config/news-sources.config";
 
 export const revalidate = 300; // ISR: revalidate every 5 minutes
 
@@ -48,7 +51,7 @@ export default async function HomePage({ searchParams }) {
 
   // Fetch the requested page server-side (grid is in the server HTML) and the
   // cached category list in parallel.
-  const [result, categoriesWithCount] = await Promise.all([
+  const [result, categoriesWithCount, news] = await Promise.all([
     getCatalogProjects({
       categories: state.categories,
       pricing: state.pricing,
@@ -60,6 +63,7 @@ export default async function HomePage({ searchParams }) {
       all: showAll,
     }),
     getCategoriesWithCounts(),
+    getLatestDigest(),
   ]);
 
   const { projects, totalCount, totalPages, page } = result;
@@ -84,12 +88,17 @@ export default async function HomePage({ searchParams }) {
   const serializedProjects = JSON.parse(JSON.stringify(projects));
 
   return (
-    <HomePageClient
-      initialProjects={serializedProjects}
-      initialCategories={activeCategories}
-      initialGroupedCategories={grouped}
-      initialPagination={{ page, totalPages, totalCount }}
-      initialState={state}
-    />
+    <>
+      <HomePageClient
+        initialProjects={serializedProjects}
+        initialCategories={activeCategories}
+        initialGroupedCategories={grouped}
+        initialPagination={{ page, totalPages, totalCount }}
+        initialState={state}
+      />
+      {news.day && !showAll && page === 1 ? (
+        <NewsTodayBlock day={news.day} stories={news.stories.slice(0, newsConfig.homepageCount)} />
+      ) : null}
+    </>
   );
 }
