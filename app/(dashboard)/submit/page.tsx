@@ -129,10 +129,10 @@ const PLANS = {
     description: "Free listing in exchange for our badge",
     icon: Globe,
     features: [
-      { text: "Free listing with a dofollow backlink — keep our badge on your website to retain both", icon: LinkIcon },
-      { text: "Dofollow link grows your Domain Rating once your badge is verified", icon: TrendingUp },
-      { text: "Admin review takes about 2 weeks — we are getting a high volume of submissions", icon: Clock },
-      { text: "Keep the badge on your site the whole time — while under review and after", icon: LinkIcon },
+      { text: "~2-week wait: admin review takes about 2 weeks — we are getting a high volume of submissions", icon: Clock, downside: true },
+      { text: "Badge required: keep our badge on your site the whole time — while under review and after", icon: LinkIcon, downside: true },
+      { text: "Free listing with a dofollow backlink — we verify your badge automatically", icon: LinkIcon },
+      { text: "Dofollow link passes SEO value to grow your Domain Rating once your badge is verified", icon: TrendingUp },
       { text: "Listed in the directory alongside paid projects", icon: Megaphone },
     ],
     limitations: [],
@@ -873,12 +873,21 @@ function PlanStep({ formData, setFormData, errors = {}, isEditingDraft = false }
 
               <ul className="space-y-2 text-sm">
                 {plan.features.map((feature, index) => (
-                  <li key={index} className="flex items-start">
-                    {React.createElement(feature.icon, { 
-                      className: "w-4 h-4 text-primary mt-0.5 mr-2 flex-shrink-0",
-                      strokeWidth: 1.5
+                  <li
+                    key={index}
+                    className={
+                      "downside" in feature && feature.downside
+                        ? "-mx-2 flex items-start rounded-[var(--radius)] border border-amber-500/40 bg-amber-500/10 px-2 py-1.5"
+                        : "flex items-start"
+                    }
+                  >
+                    {React.createElement(feature.icon, {
+                      className: "downside" in feature && feature.downside
+                        ? "w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 mr-2 flex-shrink-0"
+                        : "w-4 h-4 text-primary mt-0.5 mr-2 flex-shrink-0",
+                      strokeWidth: "downside" in feature && feature.downside ? 2 : 1.5
                     })}
-                    <span>
+                    <span className={"downside" in feature && feature.downside ? "font-semibold text-amber-700 dark:text-amber-300" : undefined}>
                       {feature.text}
                       {planKey === "standard" && feature.text === "Standard launch queue" && (
                         <span className="ml-2 text-xs font-medium text-muted-foreground">

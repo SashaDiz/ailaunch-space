@@ -28,10 +28,10 @@ const plans = [
     description: "Free listing in exchange for our badge",
     icon: "Globe" as const,
     features: [
-      { text: "Free listing with a dofollow backlink — add our badge, we verify automatically", icon: "Link" as const },
+      { text: "~2-week wait: admin review takes about 2 weeks — we are getting a high volume of submissions", icon: "Clock" as const, downside: true },
+      { text: "Badge required: keep our badge on your site the whole time — while under review and after", icon: "Link" as const, downside: true },
+      { text: "Free listing with a dofollow backlink — we verify your badge automatically", icon: "Link" as const },
       { text: "Dofollow link passes SEO value to grow your Domain Rating once your badge is verified", icon: "TrendingUp" as const },
-      { text: "Admin review takes about 2 weeks — we are getting a high volume of submissions", icon: "Clock" as const },
-      { text: "Keep the badge on your site the whole time — while under review and after", icon: "Link" as const },
       { text: "Listed in the directory alongside paid projects", icon: "Megaphone" as const },
     ],
     limitations: [],
