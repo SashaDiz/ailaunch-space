@@ -20,6 +20,7 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
       { label: "New AI tools", href: "/#projects-section" },
       { label: "AI news today", href: "/news" },
       { label: "AI coding agents", href: "/ai-coding-agents" },
+      { label: "MCP servers", href: "/mcp-servers" },
       { label: "Stats", href: "/stats" },
       { label: "Blog", href: "/blog" },
     ],

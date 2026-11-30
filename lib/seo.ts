@@ -1,5 +1,6 @@
 // SEO utilities and helpers
 import { aiProviders } from "@/config/ai-pricing.config";
+import { MCP_CATEGORIES } from "@/lib/mcp-servers";
 import { siteConfig } from '@/config/site.config';
 import { featuresConfig } from '@/config/features.config';
 
@@ -221,6 +222,8 @@ export async function generateSitemapData(db) {
     { url: "/news", priority: 0.8, changefreq: "hourly" },
     { url: "/ai-pricing", priority: 0.8, changefreq: "weekly" },
     { url: "/ai-coding-agents", priority: 0.8, changefreq: "weekly" },
+    { url: "/mcp-servers", priority: 0.8, changefreq: "weekly" },
+    ...Object.keys(MCP_CATEGORIES).map((c) => ({ url: `/mcp-servers/${c}`, priority: 0.6, changefreq: "weekly" })),
     ...aiProviders.map((p) => ({ url: `/ai-pricing/${p.slug}`, priority: 0.7, changefreq: "weekly" })),
     { url: "/blog", priority: 0.7, changefreq: "weekly" },
     { url: "/faq", priority: 0.6, changefreq: "monthly" },

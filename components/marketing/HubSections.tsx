@@ -1,5 +1,6 @@
 import { launchPlatforms } from "@/config/launch-platforms.config";
 import { codingAgents } from "@/config/coding-agents.config";
+import { mcpServers } from "@/config/mcp-servers.config";
 import { formatRate, priceExtremes } from "@/lib/ai-pricing-math";
 import { pricingToday, providerModels } from "@/lib/ai-pricing";
 import { HubCard, SectionRule } from "@/components/marketing/PricingBits";
@@ -24,6 +25,12 @@ export function HubSections() {
             title="AI coding agents"
             description="Claude Code, Codex, Cursor, Copilot and more: where they run, free plans, price, open source."
             meta={`${codingAgents.length} agents`}
+          />
+          <HubCard
+            href="/mcp-servers"
+            title="MCP servers"
+            description="Connect Claude, ChatGPT and Cursor to PosteAhora, GitHub, Notion, Stripe and more, by category."
+            meta={`${mcpServers.length} servers`}
           />
           {providers.map((p) => {
             const list = providerModels(models, p.slug);
