@@ -44,14 +44,14 @@ function ensureAIAvailable(): void {
  * Dynamically load the AI SDK model based on config.
  * Uses dynamic imports to avoid issues if packages are missing.
  */
-async function getModel() {
+async function getModel(modelId: string = aiConfig.model) {
   try {
     if (aiConfig.provider === 'anthropic') {
       const { createAnthropic } = await import('@ai-sdk/anthropic');
-      return createAnthropic({ apiKey: aiConfig.apiKey })(aiConfig.model);
+      return createAnthropic({ apiKey: aiConfig.apiKey })(modelId);
     }
     const { createOpenAI } = await import('@ai-sdk/openai');
-    return createOpenAI({ apiKey: aiConfig.apiKey })(aiConfig.model);
+    return createOpenAI({ apiKey: aiConfig.apiKey })(modelId);
   } catch (error) {
     throw new Error(
       `Failed to load AI SDK for provider "${aiConfig.provider}". ` +
@@ -361,15 +361,14 @@ export async function summarizeNewsStory(input: NewsStoryInput, categories: Reco
   ensureAIAvailable();
 
   const { generateText } = await import('ai');
-  const model = await getModel();
 
   const recent = input.recentTitles.length
     ? input.recentTitles.map((t, i) => `${i + 1}. ${t}`).join('\n')
     : '(none)';
   const categoryList = Object.entries(categories).map(([key, label]) => `"${key}" (${label})`).join(', ');
 
-  const { text } = await generateText({
-    model,
+  const run = async (modelId: string) => generateText({
+    model: await getModel(modelId),
     maxOutputTokens: 600,
     temperature: 0.2,
     system: `You edit a daily AI news digest for builders, founders and developers on ${siteConfig.name}.
@@ -402,5 +401,31 @@ ${input.articleText || '(not available)'}
 </story>`,
   });
 
-  return text;
+  // A model the key can't use (404) falls back to the next one, and the one
+  // that worked is kept for the rest of the run.
+  const candidates = [newsModelInUse ?? aiConfig.model, ...NEWS_FALLBACK_MODELS].filter((m, i, all) => all.indexOf(m) === i);
+  let lastError: unknown;
+  for (const modelId of candidates) {
+    try {
+      const { text } = await run(modelId);
+      if (modelId !== newsModelInUse) {
+        if (modelId !== aiConfig.model) console.warn(`[ai-news] AI_MODEL "${aiConfig.model}" is unavailable; using "${modelId}"`);
+        newsModelInUse = modelId;
+      }
+      return text;
+    } catch (error) {
+      lastError = error;
+      if (!isModelNotFound(error)) throw error;
+    }
+  }
+  throw lastError;
+}
+
+/** Models to try when AI_MODEL is not available to this API key. */
+const NEWS_FALLBACK_MODELS = aiConfig.provider === 'anthropic' ? ['claude-haiku-4-5'] : [];
+let newsModelInUse: string | null = null;
+
+function isModelNotFound(error: unknown): boolean {
+  const e = error as { statusCode?: number; message?: string } | null;
+  return e?.statusCode === 404 || /does not exist|not[_ ]found_error|model_not_found/i.test(e?.message ?? '');
 }
