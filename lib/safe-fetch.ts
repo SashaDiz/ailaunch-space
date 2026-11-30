@@ -40,7 +40,7 @@ export function isBlockedIp(ip: string): boolean {
   if (version === 4) {
     const p = ip.split(".").map(Number);
     if (p.length !== 4 || p.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
-    const [a, b] = p;
+    const [a, b, c] = p;
     if (a === 0) return true;                        // 0.0.0.0/8 "this network"
     if (a === 10) return true;                       // private
     if (a === 127) return true;                      // loopback
@@ -48,7 +48,9 @@ export function isBlockedIp(ip: string): boolean {
     if (a === 172 && b >= 16 && b <= 31) return true; // private
     if (a === 192 && b === 168) return true;         // private
     if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
-    if (a === 192 && b === 0) return true;           // IETF protocol assignments
+    // 192.0.0.0/24 IETF protocol assignments and 192.0.2.0/24 TEST-NET-1 only:
+    // the rest of 192.0.0.0/16 is public (WordPress VIP serves from 192.0.66.x).
+    if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
     if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
     if (a >= 224) return true;                       // multicast + reserved + broadcast
     return false;

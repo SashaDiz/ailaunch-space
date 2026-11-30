@@ -12,7 +12,7 @@ test('blocks loopback, private and link-local IPv4', () => {
     '169.254.169.254', // cloud metadata — the address this guard exists for
     '0.0.0.0', // "this network"
     '100.64.0.1', // CGNAT
-    '192.0.0.1', '198.18.0.1', // protocol assignments / benchmarking
+    '192.0.0.1', '192.0.2.10', '198.18.0.1', // protocol assignments / TEST-NET-1 / benchmarking
     '224.0.0.1', '255.255.255.255', // multicast / broadcast
   ];
   for (const ip of blocked) {
@@ -23,7 +23,9 @@ test('blocks loopback, private and link-local IPv4', () => {
 test('allows ordinary public IPv4, including near-miss ranges', () => {
   // 172.32/192.167 sit just outside the private blocks — a sloppy check
   // would swallow them and break legitimate listings.
-  for (const ip of ['1.1.1.1', '8.8.8.8', '93.184.216.34', '172.32.0.1', '192.167.1.1']) {
+  // 192.0.66.x is WordPress VIP (technologyreview.com, github.blog): public,
+  // even though it shares 192.0/16 with the reserved 192.0.0/24.
+  for (const ip of ['1.1.1.1', '8.8.8.8', '93.184.216.34', '172.32.0.1', '192.167.1.1', '192.0.66.184', '192.0.66.2', '192.0.1.1']) {
     assert.equal(isBlockedIp(ip), false, `${ip} should be allowed`);
   }
 });
