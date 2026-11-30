@@ -65,6 +65,8 @@ const ICON_MAP: Record<PricingIconName, LucideIcon> = {
 
 export interface PricingPlanFeature {
   text: string;
+  /** A drawback the buyer should not miss: shown highlighted, before the benefits. */
+  downside?: boolean;
   /** Icon name (serializable from Server) or LucideIcon (from Client Components) */
   icon: PricingIconName | LucideIcon;
 }
@@ -164,13 +166,21 @@ export function PricingCard({
                   ? ICON_MAP[feature.icon]
                   : feature.icon;
               return (
-              <li key={idx} className="flex items-start">
+              <li
+                key={idx}
+                className={
+                  feature.downside
+                    ? "-mx-2 flex items-start rounded-[var(--radius)] border border-amber-500/40 bg-amber-500/10 px-2 py-1.5"
+                    : "flex items-start"
+                }
+              >
                 {IconComponent && React.createElement(IconComponent, {
-                  className:
-                    "w-4 h-4 text-foreground mr-3 mt-0.5 flex-shrink-0",
-                  strokeWidth: 1.5,
+                  className: feature.downside
+                    ? "w-4 h-4 text-amber-600 dark:text-amber-400 mr-3 mt-0.5 flex-shrink-0"
+                    : "w-4 h-4 text-foreground mr-3 mt-0.5 flex-shrink-0",
+                  strokeWidth: feature.downside ? 2 : 1.5,
                 })}
-                <span className="text-sm text-foreground">
+                <span className={feature.downside ? "text-sm font-semibold text-amber-700 dark:text-amber-300" : "text-sm text-foreground"}>
                   {feature.text}
                   {plan.id === "standard" &&
                     feature.text === "Standard listing queue" && (

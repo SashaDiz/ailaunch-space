@@ -1,4 +1,5 @@
 import { launchPlatforms } from "@/config/launch-platforms.config";
+import { codingAgents } from "@/config/coding-agents.config";
 import { formatRate, priceExtremes } from "@/lib/ai-pricing-math";
 import { pricingToday, providerModels } from "@/lib/ai-pricing";
 import { HubCard, SectionRule } from "@/components/marketing/PricingBits";
@@ -17,6 +18,12 @@ export function HubSections() {
             title="AI API pricing"
             description={`Price per 1M tokens across ${providers.length} providers, with a monthly cost calculator.`}
             meta={`${models.length} models`}
+          />
+          <HubCard
+            href="/ai-coding-agents"
+            title="AI coding agents"
+            description="Claude Code, Codex, Cursor, Copilot and more: where they run, free plans, price, open source."
+            meta={`${codingAgents.length} agents`}
           />
           {providers.map((p) => {
             const list = providerModels(models, p.slug);
