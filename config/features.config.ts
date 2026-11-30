@@ -57,4 +57,7 @@ export const featuresConfig: FeaturesConfig = {
 
   /** Multi-language support via next-intl (requires messages/{locale}.json files) */
   i18n: true,
+
+  /** AI news digest: /news pages, homepage block, /api/cron/ai-news (needs `ai` and AI_API_KEY) */
+  aiNews: true,
 };

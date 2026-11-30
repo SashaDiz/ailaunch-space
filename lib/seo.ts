@@ -217,6 +217,7 @@ export async function generateSitemapData(db) {
     { url: "/pricing", priority: 0.7, changefreq: "monthly" },
     { url: "/stats", priority: 0.6, changefreq: "daily" },
     { url: "/launch-platforms", priority: 0.6, changefreq: "weekly" },
+    { url: "/news", priority: 0.8, changefreq: "hourly" },
     { url: "/blog", priority: 0.7, changefreq: "weekly" },
     { url: "/faq", priority: 0.6, changefreq: "monthly" },
     { url: "/help", priority: 0.6, changefreq: "monthly" },
@@ -234,6 +235,21 @@ export async function generateSitemapData(db) {
       priority: page.priority,
     });
   });
+
+  // AI news day pages
+  try {
+    const { getDigestDays } = await import("@/lib/news/queries");
+    for (const day of await getDigestDays()) {
+      pages.push({
+        url: `${seoConfig.siteUrl}/news/${day}`,
+        lastmod: `${day}T23:59:59.000Z`,
+        changefreq: "daily",
+        priority: 0.6,
+      });
+    }
+  } catch (error) {
+    console.error("Sitemap: AI news days failed:", error);
+  }
 
   // Dynamic pages - projects with images
   try {
