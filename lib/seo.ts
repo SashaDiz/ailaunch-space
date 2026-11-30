@@ -1,4 +1,5 @@
 // SEO utilities and helpers
+import { aiProviders } from "@/config/ai-pricing.config";
 import { siteConfig } from '@/config/site.config';
 import { featuresConfig } from '@/config/features.config';
 
@@ -218,6 +219,8 @@ export async function generateSitemapData(db) {
     { url: "/stats", priority: 0.6, changefreq: "daily" },
     { url: "/launch-platforms", priority: 0.6, changefreq: "weekly" },
     { url: "/news", priority: 0.8, changefreq: "hourly" },
+    { url: "/ai-pricing", priority: 0.8, changefreq: "weekly" },
+    ...aiProviders.map((p) => ({ url: `/ai-pricing/${p.slug}`, priority: 0.7, changefreq: "weekly" })),
     { url: "/blog", priority: 0.7, changefreq: "weekly" },
     { url: "/faq", priority: 0.6, changefreq: "monthly" },
     { url: "/help", priority: 0.6, changefreq: "monthly" },

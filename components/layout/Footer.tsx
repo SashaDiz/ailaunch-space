@@ -5,6 +5,7 @@ import { NewsletterSignup } from "@/components/forms/NewsletterSignup";
 import { SocialFollow } from "@/components/shared/SocialShare";
 import { ThemeAwareLogo } from "@/components/shared/ThemeAwareLogo";
 import { siteConfig } from "@/config/site.config";
+import { aiProviders } from "@/config/ai-pricing.config";
 import { getCategoriesWithCounts } from "@/lib/categories-with-counts";
 
 /** Blocky pixel face for the oversized wordmark only. */
@@ -30,6 +31,13 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
       { label: "Where to launch", href: "/launch-platforms" },
       { label: "Submission policy", href: "/submission-policy" },
       { label: "FAQ", href: "/faq" },
+    ],
+  },
+  {
+    title: "AI pricing",
+    links: [
+      { label: "AI API pricing", href: "/ai-pricing" },
+      ...aiProviders.map((p) => ({ label: `${p.name} API pricing`, href: `/ai-pricing/${p.slug}` })),
     ],
   },
   {
@@ -88,8 +96,8 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-border pt-10 sm:grid-cols-3 lg:grid-cols-5">
-          {/* Link columns: four groups plus popular categories */}
+        <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-border pt-10 sm:grid-cols-3 lg:grid-cols-6">
+          {/* Link columns: Discover, For makers, popular categories, AI pricing, Company, More from us */}
           {[...COLUMNS.slice(0, 2), {
             title: "Popular categories",
             links: [
