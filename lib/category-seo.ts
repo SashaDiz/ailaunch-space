@@ -98,7 +98,7 @@ export function categoryFaq(
 
   faq.push({
     question: `How do I add my ${tools.replace(/ tools$/, ' tool')} to this list?`,
-    answer: `Submit it on ${opts.siteName}. A free listing needs our badge on your site and is reviewed by hand, which currently takes about 2 weeks. A Premium listing costs $${opts.premiumPrice} once: it goes live immediately with no review, keeps a dofollow link for life and is shown at the top of the directory.`,
+    answer: `Submit it on ${opts.siteName}. A free listing needs our badge on your site and is reviewed by hand, which currently takes up to a month. A Premium listing costs $${opts.premiumPrice} once: it goes live immediately with no review, keeps a dofollow link for life and is shown at the top of the directory.`,
   });
   return faq;
 }

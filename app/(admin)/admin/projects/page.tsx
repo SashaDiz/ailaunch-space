@@ -23,6 +23,7 @@ import {
 import toast from "react-hot-toast";
 import Pagination from '@/components/shared/Pagination';
 import { ProjectFormDialog } from '@/components/admin/ProjectFormDialog';
+import { RejectProjectDialog } from '@/components/admin/RejectProjectDialog';
 import { CsvImportDialog } from '@/components/admin/CsvImportDialog';
 import { AdminPageActions } from '@/components/admin/AdminPageHeader';
 import { siteConfig } from "@/config/site.config";
@@ -80,7 +81,7 @@ const generateProjectLink = (project) => {
 // Prefer derived launch status when available
 const getLaunchStatus = (project) => project?.launch_status || project?.status;
 
-function ProjectRow({ project, onStatusUpdate, onDelete, onEdit }) {
+function ProjectRow({ project, onStatusUpdate, onReject, onDelete, onEdit }) {
   const [updating, setUpdating] = useState(false);
   const [togglingLinkType, setTogglingLinkType] = useState(false);
   const [currentLinkType, setCurrentLinkType] = useState(project.link_type || "nofollow");
@@ -125,21 +126,9 @@ function ProjectRow({ project, onStatusUpdate, onDelete, onEdit }) {
   const handleStatusUpdate = async (newStatus) => {
     setUpdating(true);
     try {
-      // For approval/rejection, use the dedicated endpoint with email notifications
-      if (newStatus === "live" || newStatus === "rejected") {
-        const action = newStatus === "live" ? "approve" : "reject";
-        let rejectionReason = "";
-
-        // If rejecting, prompt for reason
-        if (action === "reject") {
-          rejectionReason = prompt("Please provide a reason for rejection:");
-          if (!rejectionReason) {
-            toast.error("Rejection reason is required");
-            setUpdating(false);
-            return;
-          }
-        }
-
+      // Approval uses the dedicated endpoint, which emails the owner.
+      // Rejection has its own dialog: see RejectProjectDialog.
+      if (newStatus === "live") {
         const response = await fetch("/api/admin?action=approve-project", {
           method: "POST",
           headers: {
@@ -147,8 +136,7 @@ function ProjectRow({ project, onStatusUpdate, onDelete, onEdit }) {
           },
           body: JSON.stringify({
             projectId: project.id,
-            action,
-            rejectionReason,
+            action: "approve",
           }),
         });
 
@@ -156,7 +144,7 @@ function ProjectRow({ project, onStatusUpdate, onDelete, onEdit }) {
 
         if (response.ok) {
           toast.success(
-            `Project ${action === "approve" ? "approved" : "rejected"} successfully! ${
+            `Project approved successfully! ${
               data.data.emailSent ? "Email notification sent." : ""
             }`
           );
@@ -455,7 +443,7 @@ function ProjectRow({ project, onStatusUpdate, onDelete, onEdit }) {
                 )}
               </button>
               <button
-                onClick={() => handleStatusUpdate("rejected")}
+                onClick={() => onReject(project)}
                 disabled={updating}
                 className="inline-flex items-center px-2 py-1 rounded-[var(--radius)] text-xs font-medium bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors"
                 title="Reject"
@@ -550,7 +538,7 @@ function ProjectRow({ project, onStatusUpdate, onDelete, onEdit }) {
   );
 }
 
-function ProjectMobileCard({ project, onStatusUpdate, onDelete, onEdit }) {
+function ProjectMobileCard({ project, onStatusUpdate, onReject, onDelete, onEdit }) {
   const [updating, setUpdating] = useState(false);
   const [togglingLinkType, setTogglingLinkType] = useState(false);
   const [currentLinkType, setCurrentLinkType] = useState(project.link_type || "nofollow");
@@ -595,21 +583,9 @@ function ProjectMobileCard({ project, onStatusUpdate, onDelete, onEdit }) {
   const handleStatusUpdate = async (newStatus) => {
     setUpdating(true);
     try {
-      // For approval/rejection, use the dedicated endpoint with email notifications
-      if (newStatus === "live" || newStatus === "rejected") {
-        const action = newStatus === "live" ? "approve" : "reject";
-        let rejectionReason = "";
-
-        // If rejecting, prompt for reason
-        if (action === "reject") {
-          rejectionReason = prompt("Please provide a reason for rejection:");
-          if (!rejectionReason) {
-            toast.error("Rejection reason is required");
-            setUpdating(false);
-            return;
-          }
-        }
-
+      // Approval uses the dedicated endpoint, which emails the owner.
+      // Rejection has its own dialog: see RejectProjectDialog.
+      if (newStatus === "live") {
         const response = await fetch("/api/admin?action=approve-project", {
           method: "POST",
           headers: {
@@ -617,8 +593,7 @@ function ProjectMobileCard({ project, onStatusUpdate, onDelete, onEdit }) {
           },
           body: JSON.stringify({
             projectId: project.id,
-            action,
-            rejectionReason,
+            action: "approve",
           }),
         });
 
@@ -626,7 +601,7 @@ function ProjectMobileCard({ project, onStatusUpdate, onDelete, onEdit }) {
 
         if (response.ok) {
           toast.success(
-            `Project ${action === "approve" ? "approved" : "rejected"} successfully! ${
+            `Project approved successfully! ${
               data.data.emailSent ? "Email notification sent." : ""
             }`
           );
@@ -922,7 +897,7 @@ function ProjectMobileCard({ project, onStatusUpdate, onDelete, onEdit }) {
               Approve
             </button>
             <button
-              onClick={() => handleStatusUpdate("rejected")}
+              onClick={() => onReject(project)}
               disabled={updating}
               className="inline-flex items-center px-3 py-2 rounded-[var(--radius)] text-sm font-medium bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors"
             >
@@ -1023,6 +998,7 @@ export default function AdminProjectsPage() {
   const [formDialogOpen, setFormDialogOpen] = useState(false);
   const [csvImportOpen, setCsvImportOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [rejectingProject, setRejectingProject] = useState(null);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 25,
@@ -1372,6 +1348,7 @@ export default function AdminProjectsPage() {
                           key={project.id}
                           project={project}
                           onStatusUpdate={handleStatusUpdate}
+                          onReject={setRejectingProject}
                           onDelete={handleDelete}
                           onEdit={(p) => { setEditingProject(p); setFormDialogOpen(true); }}
                         />
@@ -1387,6 +1364,7 @@ export default function AdminProjectsPage() {
                       key={project.id}
                       project={project}
                       onStatusUpdate={handleStatusUpdate}
+                      onReject={setRejectingProject}
                       onDelete={handleDelete}
                       onEdit={(p) => { setEditingProject(p); setFormDialogOpen(true); }}
                     />
@@ -1427,6 +1405,12 @@ export default function AdminProjectsPage() {
         onOpenChange={setFormDialogOpen}
         project={editingProject}
         onSuccess={() => fetchProjects()}
+      />
+
+      <RejectProjectDialog
+        project={rejectingProject}
+        onClose={() => setRejectingProject(null)}
+        onRejected={(id) => handleStatusUpdate(id, "rejected")}
       />
 
       <CsvImportDialog

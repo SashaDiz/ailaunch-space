@@ -277,7 +277,7 @@ import { notificationManager } from '@/lib/notifications';
 
 ### Payments
 
-Stripe integration in `lib/payments/stripe.ts`. One paid submission plan ("Premium", one-time $4.99) configured in `config/plans.config.ts`. A paid Premium listing skips admin review: `paidListingGoLiveFields()` in `lib/premium-publish.ts` publishes it as soon as the payment is confirmed (draft/pending only — rejected or archived listings stay put). Free listings are told review takes about 2 weeks, and `components/marketing/PremiumUpsell.tsx` offers the upgrade above Submit and right after a free submission. Advertising is a separate system; see below. Webhook handler at `app/api/webhooks/stripe/route.ts`. The `payments.config.ts` also supports Lemon Squeezy, Paddle, and a free-only ("none") mode.
+Stripe integration in `lib/payments/stripe.ts`. One paid submission plan ("Premium", one-time $4.99) configured in `config/plans.config.ts`. A paid Premium listing skips admin review: `paidListingGoLiveFields()` in `lib/premium-publish.ts` publishes it as soon as the payment is confirmed (draft/pending only — rejected or archived listings stay put). Free listings are told review takes up to a month, and `components/marketing/PremiumUpsell.tsx` offers the upgrade above Submit and right after a free submission. Advertising is a separate system; see below. Webhook handler at `app/api/webhooks/stripe/route.ts`. The `payments.config.ts` also supports Lemon Squeezy, Paddle, and a free-only ("none") mode.
 
 ### Advertising
 
@@ -289,7 +289,9 @@ One product, sold on `/promote`: pay once, hold a fixed spot for 30 days, no ren
 
 ### Emails
 
-All email HTML lives in `lib/email-templates.ts`: pure functions (tested in `tests/email-templates.test.mjs`) that render the site's look in email-safe tables and inline styles. `lib/email.ts` maps template names to them and, in `sendEmail`, adds the Sponsored / Featured block from `lib/email-promo.ts` (rail ads by the same rules as the site, newest live Premium listings; 10-minute cache). Keep copy true to how the site works: free listings wait ~2 weeks and need the badge, paid Premium goes live at once, approval publishes immediately, there are no launch weeks or competitions. The newsletter's unsubscribe link is signed by `lib/unsubscribe-token.ts` (`UNSUBSCRIBE_SECRET`, falling back to `CRON_SECRET`) and handled by `/api/newsletter/unsubscribe`. The sender must be on `resend.ailaunch.space`, the only domain verified in Resend.
+All email HTML lives in `lib/email-templates.ts`: pure functions (tested in `tests/email-templates.test.mjs`) that render the site's look in email-safe tables and inline styles. `lib/email.ts` maps template names to them and, in `sendEmail`, adds the Sponsored / Featured block from `lib/email-promo.ts` (rail ads by the same rules as the site, newest live Premium listings; 10-minute cache). Keep copy true to how the site works: free listings wait up to 1 month and need the badge, paid Premium goes live at once, approval publishes immediately, there are no launch weeks or competitions. The newsletter's unsubscribe link is signed by `lib/unsubscribe-token.ts` (`UNSUBSCRIBE_SECRET`, falling back to `CRON_SECRET`) and handled by `/api/newsletter/unsubscribe`. The sender must be on `resend.ailaunch.space`, the only domain verified in Resend.
+
+Rejecting a submission opens `components/admin/RejectProjectDialog.tsx`; the reasons and the text the owner receives live in `lib/rejection-reasons.ts`. A rejected website cannot be resubmitted (its URL is taken), so fixable reasons ask the owner to reply and the admin uses Restore & publish.
 
 Listing field limits (name, descriptions, max 3 categories) live in `lib/listing-limits.ts`, shared by the submit form, the API sanitizer and the AI auto-fill.
 

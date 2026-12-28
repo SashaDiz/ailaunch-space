@@ -6,6 +6,7 @@ import { db } from '@/lib/supabase/database';
 import { emailNotifications } from '@/lib/email';
 import { webhookEvents } from '@/lib/webhooks';
 import { notificationManager } from '@/lib/notifications';
+import { resolveRejection } from '@/lib/rejection-reasons';
 import { 
   toggleLinkType, 
   upgradeToDofollow, 
@@ -743,7 +744,7 @@ async function deleteProject(id) {
 // Approve or reject a project submission
 async function approveProject(request, session) {
   const body = await request.json();
-  const { projectId, rejectionReason, force } = body;
+  const { projectId, rejectionCode, rejectionNote, force } = body;
   let action = body.action;
 
   // Validate input
@@ -761,7 +762,8 @@ async function approveProject(request, session) {
     );
   }
 
-  if (action === 'reject' && !rejectionReason) {
+  const rejection = action === 'reject' ? resolveRejection(rejectionCode, rejectionNote) : null;
+  if (action === 'reject' && !rejection) {
     return NextResponse.json(
       { error: "Rejection reason is required when rejecting", code: "MISSING_REASON" },
       { status: 400 }
@@ -1115,7 +1117,7 @@ async function approveProject(request, session) {
     const updateData = {
       status: 'rejected',
       approved: false,
-      rejection_reason: rejectionReason,
+      rejection_reason: rejection.text,
       // updated_at is handled by DB triggers
     };
 
@@ -1132,39 +1134,33 @@ async function approveProject(request, session) {
       );
     }
 
-    // Send rejection notification
+    // Email the owner. The senders report failure in their result, they do not
+    // throw, so `emailSent` has to come from there.
+    let emailSent = false;
     try {
-      if (userEmail && user) {
-        await notificationManager.sendSubmissionDeclineNotification({
-          userId: user.id,
-          userEmail: userEmail,
-          project: {
-            id: project.id,
-            name: project.name,
-            slug: project.slug
-          },
-          rejectionReason: rejectionReason
-        });
+      const emailData = {
+        rejectionReason: rejection.text,
+        fixable: rejection.fixable,
+        showBadgeCode: rejection.showBadgeCode,
+      };
+      if (userEmail) {
+        const emailResult = user
+          ? await notificationManager.sendSubmissionDeclineNotification({
+              userId: user.id,
+              userEmail,
+              project: { id: project.id, name: project.name, slug: project.slug },
+              ...emailData,
+            })
+          : await emailNotifications.projectRejected(userEmail, { projectName: project.name, ...emailData });
+        emailSent = emailResult?.success === true;
       }
-    } catch (notificationError) {
-      console.error("Failed to send rejection notification:", notificationError);
-      
-      // Fallback to legacy email system
-      try {
-        if (userEmail) {
-          await emailNotifications.projectRejected(userEmail, {
-            projectName: project.name,
-            rejectionReason: rejectionReason,
-          });
-        }
-      } catch (emailError) {
-        console.error("Failed to send rejection email:", emailError);
-      }
+    } catch (emailError) {
+      console.error("Failed to send rejection email:", emailError);
     }
 
     // Trigger webhook for rejected project
     try {
-      await webhookEvents.projectRejected(project, rejectionReason);
+      await webhookEvents.projectRejected(project, rejection.text);
     } catch (webhookError) {
       console.error("Failed to trigger webhook:", webhookError);
     }
@@ -1175,8 +1171,8 @@ async function approveProject(request, session) {
       data: {
         projectId,
         status: 'rejected',
-        rejectionReason,
-        emailSent: !!userEmail,
+        rejectionReason: rejection.text,
+        emailSent,
       },
     });
   }

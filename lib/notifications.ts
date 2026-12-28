@@ -335,7 +335,7 @@ class NotificationManager {
    * Send submission decline notification
    * @param {Object} params - Parameters
    */
-  async sendSubmissionDeclineNotification({ userId, userEmail, project, rejectionReason }) {
+  async sendSubmissionDeclineNotification({ userId, userEmail, project, rejectionReason, fixable, showBadgeCode }) {
     return await this.sendNotification({
       userId,
       emailType: 'submission_decline',
@@ -344,7 +344,9 @@ class NotificationManager {
       data: {
         projectName: project.name,
         slug: project.slug,
-        rejectionReason
+        rejectionReason,
+        fixable,
+        showBadgeCode
       }
     });
   }

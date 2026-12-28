@@ -32,7 +32,7 @@ test('summary and FAQ only state real numbers and names', () => {
   assert.match(faq[0].answer, /Beta, Gamma and Alpha/);
   assert.match(faq[1].answer, /^Yes\. 1 tool in this category is free, and 2 tools have a free plan/);
   assert.match(faq[2].answer, /4 tools are live/);
-  assert.match(faq[3].answer, /about 2 weeks/);
+  assert.match(faq[3].answer, /up to a month/);
 });
 
 test('no free tools and empty categories', () => {

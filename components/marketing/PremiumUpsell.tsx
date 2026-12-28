@@ -15,11 +15,11 @@ import {
 
 const PREMIUM_PRICE = getPlan("premium")?.price ?? 4.99;
 const MONTHLY_VISITORS = "10,000";
-const REVIEW_TIME = "about 2 weeks";
+const REVIEW_TIME = "up to a month";
 
 function PremiumBenefits() {
   const items = [
-    { icon: Zap, text: "Published right away — no review, no 2-week wait" },
+    { icon: Zap, text: "Published right away — no review, no wait" },
     { icon: LinkIcon, text: "Lifetime dofollow link — no badge to keep on your site" },
     {
       icon: Crown,
@@ -46,7 +46,7 @@ export function PremiumUpsellCard({ onSwitch }: { onSwitch: () => void }) {
         <div className="space-y-3">
           <div>
             <p className="text-base font-semibold text-foreground">
-              Skip the {REVIEW_TIME} review — go Premium for ${PREMIUM_PRICE}
+              Skip the review wait — go Premium for ${PREMIUM_PRICE}
             </p>
             <p className="text-sm text-muted-foreground">
               Free listings wait in the review queue. Premium goes live the moment you pay.

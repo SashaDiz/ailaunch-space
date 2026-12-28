@@ -128,7 +128,7 @@ export function quote(text: unknown) {
 /** Dashed orange box that sells Premium. */
 export function premiumOffer(site: EmailSite, opts: { title: string; href: string; cta: string; price?: string }) {
   const points = [
-    'Live right away: no review, no 2-week queue',
+    'Live right away: no review, no queue',
     'Dofollow link for life, no badge to keep on your site',
     `Pinned at the top of ${site.name}, seen by ~10,000 visitors a month`,
   ];
@@ -295,7 +295,7 @@ export function renderEmail(opts: {
 // ══ Email content ══════════════════════════════════════════════════════════
 /*
  * Content of every email AI Launch Space sends. Each one describes how the
- * site works today: free listings need the badge and wait ~2 weeks for
+ * site works today: free listings need the badge and wait up to 1 month for
  * review, paid Premium goes live at once, approval publishes immediately.
  * Built from the layout helpers above.
  */
@@ -304,7 +304,7 @@ type Ctx = { site: EmailSite; promo?: EmailPromo | null };
 
 const url = (site: EmailSite, path: string) => esc(new URL(path, site.url).href);
 const PREMIUM_PRICE = '$4.99';
-const REVIEW_TIME = 'about 2 weeks';
+const REVIEW_TIME = 'up to a month';
 const SERVICE = (site: EmailSite) => `You received this service email because of your account on ${site.name}.`;
 
 export function welcomeEmail(data: { userName?: string }, { site, promo }: Ctx) {
@@ -317,7 +317,7 @@ export function welcomeEmail(data: { userName?: string }, { site, promo }: Ctx) 
     body: [
       paragraph(`Your ${esc(site.name)} account is ready. There are two ways to list your AI project:`),
       readout([
-        ['Free', 'add our badge &middot; review ~2 weeks'],
+        ['Free', 'add our badge &middot; review up to 1 month'],
         ['Premium', `${PREMIUM_PRICE} once &middot; live right away`],
       ]),
       steps([
@@ -374,14 +374,14 @@ export function submissionReceivedEmail(
     eyebrow: 'Submission received',
     title: `${data.projectName} is in the review queue`,
     body: [
-      statusSteps(['Submitted', `In review · ~2 weeks`, 'Live'], 1),
+      statusSteps(['Submitted', `In review · up to 1 month`, 'Live'], 1),
       paragraph(`Thanks for submitting ${project}. We review free listings by hand, and with the current volume of submissions review takes ${REVIEW_TIME}. We will email you as soon as it is approved, or if something needs to change.`),
       steps([
         `${strong('Keep our badge on your site')} the whole time, during review and after you go live. We check it daily: a listing without the badge loses its dofollow link.`,
         `Track the status in your dashboard. You can still edit the listing while it waits.`,
       ]),
       premiumOffer(site, {
-        title: 'Rather not wait 2 weeks?',
+        title: 'Rather not wait up to a month?',
         price: PREMIUM_PRICE,
         cta: `Upgrade ${data.projectName} to Premium`,
         href: url(site, '/dashboard'),
@@ -437,24 +437,42 @@ export function submissionApprovedEmail(
   });
 }
 
+/** Same snippet as components/shared/FeaturedBadgeEmbed.tsx. */
+const BADGE_CODE = `<a href="https://ailaunch.space/" target="_blank" rel="noopener noreferrer">
+  <img src="https://ailaunch.space/assets/badges/featured.svg" alt="Featured on AILaunchSpace" width="225" height="61" />
+</a>`;
+
+/**
+ * Reasons and their texts live in lib/rejection-reasons.ts. A rejected website
+ * cannot be submitted again, so a fixable one asks for a reply, not a resubmit.
+ */
 export function submissionDeclinedEmail(
-  data: { projectName: string; rejectionReason?: string },
+  data: { projectName: string; rejectionReason?: string; fixable?: boolean; showBadgeCode?: boolean },
   { site, promo }: Ctx,
 ) {
+  const fixable = data.fixable !== false;
+  const policy = { label: 'Submission policy', href: url(site, '/submission-policy') };
   return renderEmail({
     site, promo,
-    preheader: 'Your submission was not approved. Here is why and what you can do.',
+    preheader: fixable
+      ? 'Your submission was not approved yet. Here is why and how to fix it.'
+      : 'Your submission was not approved. Here is why.',
     eyebrow: 'Submission update',
     title: `${data.projectName} was not approved`,
     body: [
-      paragraph(`We reviewed ${strong(data.projectName)} and could not approve it in its current form. Feedback from the reviewer:`),
+      paragraph(`Thanks for submitting ${strong(data.projectName)}. We reviewed it and could not approve it${fixable ? ' in its current form' : ''}:`),
       quote(data.rejectionReason || 'The listing does not meet our submission policy.'),
-      steps([
-        `Read the <a href="${url(site, '/submission-policy')}" style="color:#3dffb0">submission policy</a> to check that the project qualifies.`,
-        'Fix what the feedback mentions and submit the project again.',
-        'Not sure what to change? Reply to this email and we will help.',
-      ]),
-      actions({ label: 'Submit again', href: url(site, '/submit') }, { label: 'Submission policy', href: url(site, '/submission-policy') }),
+      ...(fixable
+        ? [
+          data.showBadgeCode ? paragraph('Here is the badge code to paste into your homepage:') + quote(BADGE_CODE) : '',
+          steps([
+            data.showBadgeCode ? 'Add the badge to your homepage.' : 'Fix what is mentioned above.',
+            `${strong('Reply to this email')} when it is done. There is no need to submit the project again.`,
+            'We will check it again and publish your listing if everything is fine.',
+          ]),
+        ]
+        : [paragraph('This means we cannot list this project. If you think we got it wrong, reply to this email and tell us why.')]),
+      actions(policy),
     ].join(''),
     reason: SERVICE(site),
   });
