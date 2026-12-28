@@ -28,7 +28,7 @@ const plans = [
     description: "Free listing in exchange for our badge",
     icon: "Globe" as const,
     features: [
-      { text: "~2-week wait: admin review takes about 2 weeks — we are getting a high volume of submissions", icon: "Clock" as const, downside: true },
+      { text: "Longer wait: admin review takes up to a month — we are getting a high volume of submissions", icon: "Clock" as const, downside: true },
       { text: "Badge required: keep our badge on your site the whole time — while under review and after", icon: "Link" as const, downside: true },
       { text: "Free listing with a dofollow backlink — we verify your badge automatically", icon: "Link" as const },
       { text: "Dofollow link passes SEO value to grow your Domain Rating once your badge is verified", icon: "TrendingUp" as const },
@@ -75,7 +75,7 @@ export default function PricingPage() {
             Launch on {siteConfig.name}
           </h1>
           <p className="text-lg font-normal text-muted-foreground max-w-xl mx-auto">
-            Pick how to list it: free with our badge and a ~2 week review, or Premium to go live today with a lifetime dofollow link.
+            Pick how to list it: free with our badge and a review that takes up to a month, or Premium to go live today with a lifetime dofollow link.
           </p>
           <div className="mt-6 flex justify-center">
             <DomainRatingBadge />

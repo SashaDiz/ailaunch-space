@@ -129,7 +129,7 @@ const PLANS = {
     description: "Free listing in exchange for our badge",
     icon: Globe,
     features: [
-      { text: "~2-week wait: admin review takes about 2 weeks — we are getting a high volume of submissions", icon: Clock, downside: true },
+      { text: "Longer wait: admin review takes up to a month — we are getting a high volume of submissions", icon: Clock, downside: true },
       { text: "Badge required: keep our badge on your site the whole time — while under review and after", icon: LinkIcon, downside: true },
       { text: "Free listing with a dofollow backlink — we verify your badge automatically", icon: LinkIcon },
       { text: "Dofollow link passes SEO value to grow your Domain Rating once your badge is verified", icon: TrendingUp },
@@ -2225,7 +2225,7 @@ function SubmitPageContent() {
                     Standard listings get a free listing with a link back to your site in exchange for displaying our badge on your website. Paste the code below on your homepage, then click Verify. Submit unlocks once verification passes.
                   </p>
                   <p className="mt-3 text-sm font-medium text-foreground">
-                    Free listings are reviewed by hand, and with the current volume of submissions review takes about 2 weeks.
+                    Free listings are reviewed by hand, and with the current volume of submissions review takes up to a month.
                     Keep the badge on the verified page the whole time, while under review and after you go live: we check daily,
                     and if the badge is gone for 7 days your link switches to nofollow until you put it back.
                   </p>

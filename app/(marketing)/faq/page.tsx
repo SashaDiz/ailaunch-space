@@ -75,7 +75,7 @@ const faqSections = [
       {
         question: "What are the different launch plans available?",
         schemaAnswer:
-          "Standard Launch (FREE): a free listing with a dofollow backlink in exchange for installing our badge (we verify, admin approves; review currently takes about 2 weeks) — the dofollow link passes SEO value and helps grow your Domain Rating. Premium Launch ($4.99, one-time): published the moment you pay with no review wait, a lifetime dofollow backlink with no badge required, placement at the top of the directory, and a premium badge. Standard projects must keep our badge embedded to keep their dofollow link.",
+          "Standard Launch (FREE): a free listing with a dofollow backlink in exchange for installing our badge (we verify, admin approves; review currently takes up to a month) — the dofollow link passes SEO value and helps grow your Domain Rating. Premium Launch ($4.99, one-time): published the moment you pay with no review wait, a lifetime dofollow backlink with no badge required, placement at the top of the directory, and a premium badge. Standard projects must keep our badge embedded to keep their dofollow link.",
         answer: (
           <div className="space-y-4">
             <div className="bg-muted rounded-xl p-4 border border-border">
@@ -143,14 +143,14 @@ const faqSections = [
       {
         question: "How long does the submission review process take?",
         schemaAnswer:
-          "Because of the high volume of submissions, free Standard submissions currently take about 2 weeks to review. Keep our badge on your site during that time. Premium submissions skip review entirely and go live as soon as the payment goes through.",
+          "Because of the high volume of submissions, free Standard submissions currently take up to a month to review. Keep our badge on your site during that time. Premium submissions skip review entirely and go live as soon as the payment goes through.",
         answer: (
           <div className="space-y-3">
             <div className="flex items-start gap-3 bg-muted rounded-xl p-4 border border-border">
               <Clock className="w-5 h-5 text-foreground mt-0.5 flex-shrink-0" />
               <div>
                 <p className="font-semibold text-foreground mb-1">Standard Submissions</p>
-                <p className="text-muted-foreground text-sm">Currently about 2 weeks because of the high volume of submissions.</p>
+                <p className="text-muted-foreground text-sm">Currently up to a month because of the high volume of submissions.</p>
               </div>
             </div>
             <div className="flex items-start gap-3 bg-foreground rounded-xl p-4 border-2 border-foreground">

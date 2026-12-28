@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   submissionReceivedEmail, submissionApprovedEmail, submissionDeclinedEmail, newsletterWelcomeEmail, welcomeEmail,
 } from '../lib/email-templates.ts';
+import { REJECTION_REASONS, resolveRejection } from '../lib/rejection-reasons.ts';
 import { isValidUnsubscribeToken, unsubscribeToken } from '../lib/unsubscribe-token.ts';
 
 const site = { name: 'AI Launch Space', url: 'https://www.ailaunch.space', contactEmail: 'hello@ailaunch.space' };
@@ -31,9 +32,9 @@ test('sponsor data cannot inject markup, scripts or SVG logos', () => {
   assert.ok(html.includes('Evil &lt;b&gt;'));
 });
 
-test('free submission explains the 2-week review, the badge and the Premium shortcut', () => {
+test('free submission explains the up-to-a-month review, the badge and the Premium shortcut', () => {
   const html = submissionReceivedEmail({ projectName: 'Demo', plan: 'standard' }, { site, promo });
-  assert.match(html, /about 2 weeks/);
+  assert.match(html, /up to a month/);
   assert.match(html, /Keep our badge on your site/);
   assert.match(html, /\$4\.99/);
   assert.ok(!/24-48|launch week|competition/i.test(html));
@@ -53,6 +54,23 @@ test('approval states the real link type', () => {
 test('reviewer feedback is escaped', () => {
   const html = submissionDeclinedEmail({ projectName: 'D', rejectionReason: '<img src=x onerror=1>' }, { site });
   assert.ok(html.includes('&lt;img src=x onerror=1&gt;'));
+});
+
+test('every rejection reason makes an email with its own text and the right ending', () => {
+  for (const { code, message, fixable } of REJECTION_REASONS) {
+    const rejection = resolveRejection(code, code === 'other' ? 'Custom text' : '');
+    const html = submissionDeclinedEmail({ projectName: 'D', ...rejection, rejectionReason: rejection.text }, { site });
+    assert.ok(html.includes((message || 'Custom text').replaceAll('"', '&quot;')), code);
+    assert.equal(/no need to submit the project again/.test(html), fixable, code);
+    assert.equal(/cannot list this project/.test(html), !fixable, code);
+    assert.equal(html.includes('assets/badges/featured.svg'), code === 'missing_badge', code);
+  }
+});
+
+test('a rejection needs a known reason, and "other" needs a text', () => {
+  assert.equal(resolveRejection('nope', 'x'), null);
+  assert.equal(resolveRejection('other', '  '), null);
+  assert.match(resolveRejection('adult', 'See the homepage').text, /NSFW[\s\S]*\n\nSee the homepage$/);
 });
 
 test('newsletter makes no promises the site does not keep and links a real unsubscribe', () => {
